@@ -1,0 +1,29 @@
+name: Go formatting
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gofmt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Check formatting
+        shell: bash
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo 'These files need formatting:'
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+          `pull_request` запускает проверку при открытии PR и при добавлении новых коммитов. `gofmt -l .` перечисляет файлы с нарушениями, не меняя их. `exit 1` делает проверку красной, если список непустой. `shell: bash` здесь относится только к серверу GitHub. Если проект требует определённую версию Go, вместо `stable` укажите подходящую версию проекта.
